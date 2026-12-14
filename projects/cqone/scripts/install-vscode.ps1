@@ -1,6 +1,7 @@
 #Requires -Version 5.1
 param(
     [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
+    [string[]]$OnlySkills,
     [switch]$ReplaceExisting
 )
 
@@ -11,7 +12,15 @@ $sourceRoot = Join-Path $ProjectRoot "skills\vscode"
 New-Item -ItemType Directory -Path $promptRoot -Force | Out-Null
 New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
 
-Get-ChildItem $sourceRoot -Directory | ForEach-Object {
+$selectedSkills = @(Get-ChildItem $sourceRoot -Directory)
+if ($OnlySkills) {
+    foreach ($requestedSkill in $OnlySkills) {
+        if ($requestedSkill -notin $selectedSkills.Name) { throw "Unknown cqone skill: $requestedSkill" }
+    }
+    $selectedSkills = @($selectedSkills | Where-Object { $_.Name -in $OnlySkills })
+}
+
+$selectedSkills | ForEach-Object {
     $target = Join-Path $skillRoot $_.Name
     $item = Get-Item $target -Force -ErrorAction SilentlyContinue
     if ($null -ne $item) {
@@ -25,7 +34,7 @@ Get-ChildItem $sourceRoot -Directory | ForEach-Object {
     Write-Host "linked $target -> $($_.FullName)"
 }
 
-Get-ChildItem $sourceRoot -Recurse -File -Filter "*.instructions.md" | ForEach-Object {
+$selectedSkills | ForEach-Object { Get-ChildItem $_.FullName -Recurse -File -Filter "*.instructions.md" } | ForEach-Object {
     $target = Join-Path $promptRoot $_.Name
     if ((Test-Path $target) -and -not $ReplaceExisting) {
         throw "Refusing to replace existing prompt: $target. Re-run with -ReplaceExisting after reviewing it."

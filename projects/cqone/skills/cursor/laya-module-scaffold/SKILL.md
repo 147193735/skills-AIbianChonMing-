@@ -1,21 +1,17 @@
 ---
 name: laya-module-scaffold
-description: >-
-  Scaffold cqone/Laya business or activity modules (Data, Event, Const, Win, Pop, Mo),
-  auto-patch Modules.ts and Fns.ts, and provide IDEA file templates. Use when creating
-  a new biz/acts module, scaffolding UI module files, registering FnId/Protos/RedDots,
-  or when the user mentions laya scaffold, 模块脚手架, IDEA templates for cqone.
+description: cqone Laya 新建模块或生成业务骨架、活动脚手架、conf 与注册清单。
 ---
 
 # Laya / cqone 模块脚手架
 
 为 **cqone**（Laya + FGUI）生成业务/活动模块骨架，并按规定注册到 conf。
 
-**配套规范**：生成代码须同时遵守 [code-standards](../code-standards/SKILL.md)。  
-**活动模块**：`--acts` 前须先读 [acts-module](../acts-module/SKILL.md) 完成玩法/Data 基类选型，并在交付时过活动专属检查。  
-**功能归档**：脚手架/新功能交付后按 [my-features](../my-features/SKILL.md) 更新 `C:/Users/lu/Desktop/MyFeatures`。  
-**脚手架清单**：`--full` 生成的 `*.scaffold-checklist.txt` **只写** `MyFeatures/checklists/`，**禁止**写入 cqone 工程（易误提交 SVN）。Agent 手写清单同样只放 MyFeatures。  
-**已有 FGUI 包**：实现前按 [fgui-ui-elements](../fgui-ui-elements/SKILL.md) 摸清 `v*` 元素，结合策划有疑先问。  
+**配套规范**：生成代码须同时遵守 [code-standards](../code-standards/SKILL.md)。
+**活动模块**：`--acts` 前须先读 [acts-module](../acts-module/SKILL.md) 完成玩法/Data 基类选型，并在交付时过活动专属检查。
+**功能归档**：脚手架/新功能交付后按 [my-features](../my-features/SKILL.md) 更新 `C:/Users/lu/Desktop/MyFeatures`。
+**脚手架清单**：`--full` 生成的 `*.scaffold-checklist.txt` **只写** `MyFeatures/checklists/`，**禁止**写入 cqone 工程（易误提交 SVN）。Agent 手写清单同样只放 MyFeatures。
+**已有 FGUI 包**：实现前按 [fgui-ui-elements](../fgui-ui-elements/SKILL.md) 摸清 `v*` 元素，结合策划有疑先问。
 **文件头 `@author`**：固定 `zhangyongkang`；勿抄参考模块或 git 用户名。
 
 **日常 IDE**：IntelliJ IDEA 2025.1，格式化 scheme **tuoqi**（`Ctrl+Alt+L`）。
@@ -82,39 +78,4 @@ node projects/cqone/skills/cursor/laya-module-scaffold/scripts/scaffold-module.j
 
 ---
 
-## IDEA 模板（首次安装）
-
-```powershell
-powershell -ExecutionPolicy Bypass -File projects/cqone/skills/cursor/laya-module-scaffold/scripts/install-idea-templates.ps1
-```
-
-详情：[IDEA.md](IDEA.md)
-
----
-
-## 参考模块
-
-- 完整：`src/script/biz/bag/`
-- 精简：`src/script/biz/cdk/`
-- 活动（选型与标杆）：见 [acts-module](../acts-module/SKILL.md)；X 标杆 `acts/treasureVault/`
-
----
-
-## 安装为本机 Cursor Skill
-
-将本目录链接或复制到个人 skills：
-
-```powershell
-# 符号链接（推荐）
-powershell -ExecutionPolicy Bypass -File projects/cqone/scripts/install-cursor.ps1
-```
-
-或在 cqone 项目的 `.cursor/skills/` 下做项目级链接。
-
----
-
-## 附加资源
-
-- [ARCHITECTURE.md](ARCHITECTURE.md) — 启动注册、conf 文件职责、acts 壳层
-- [acts-module](../acts-module/SKILL.md) — 活动选型差异与交付检查
-- [IDEA.md](IDEA.md) — File Templates、External Tool
+[安装 IDEA 模板、选择参考模块或查附加资源时读取](references/resources.md)

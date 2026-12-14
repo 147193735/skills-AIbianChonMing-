@@ -10,6 +10,7 @@
 #>
 param(
     [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
+    [string[]]$OnlySkills,
     [switch]$ReplaceExisting
 )
 
@@ -19,6 +20,7 @@ $cursorRules = Join-Path $env:USERPROFILE ".cursor\rules"
 $skillNames = @(
     "acts-module",
     "code-check",
+    "dungeon-module",
     "code-standards",
     "fgui-ui-elements",
     "fgui-ui-naming",
@@ -26,7 +28,17 @@ $skillNames = @(
     "laya-module-scaffold",
     "my-features"
 )
-$ruleNames = @("code-standards.mdc", "laya-fgui-engine-source.mdc")
+$ruleNames = @("code-standards.mdc", "laya-fgui-engine-source.mdc", "dungeon-module.mdc")
+
+if ($OnlySkills) {
+    foreach ($requestedSkill in $OnlySkills) {
+        if ($requestedSkill -notin $skillNames) { throw "Unknown cqone skill: $requestedSkill" }
+    }
+    $skillNames = @($skillNames | Where-Object { $_ -in $OnlySkills })
+}
+if ($OnlySkills) {
+    $ruleNames = @($ruleNames | Where-Object { [IO.Path]::GetFileNameWithoutExtension($_) -in $OnlySkills })
+}
 
 function Set-ProjectLink {
     param([string]$Link, [string]$Target)

@@ -1,9 +1,16 @@
 # cqone 代码规范 — 详细参考
 
-来源快照：[upstream/代码规范.md](upstream/代码规范.md)（格式化见 [upstream/代码规范-idea设置.md](upstream/代码规范-idea设置.md)）。  
+来源快照：[upstream/代码规范.md](upstream/代码规范.md)（格式化见 [upstream/代码规范-idea设置.md](upstream/代码规范-idea设置.md)）。
 本文件为 Agent 增量约定与常用摘要；与 upstream 冲突时以 **upstream + 本 skill 明确增量** 为准，**不以** `C:/myPro/doc` 为准。
 
 ---
+
+## 对象数组类型与命名接口
+
+- 业务对象数组的元素结构应提取为有语义的命名 `interface`，避免在变量、字段、参数或返回类型中内联 `{ ... }[]` / `Array<{ ... }>`；修复 lint 时不能只把前者换成后者。
+- 优先复用已有且语义一致的类型；仅当前文件使用的接口留在本文件，不导出、不额外拆文件。跨文件复用时再放入合适的模块类型文件。接口及字段按注释规范说明职责。
+- 简单元素类型（基础类型、类名、接口名）使用 `T[]`，如 `number[]`、`DailyCalendarTime[]`；联合、交叉等复杂元素类型按 `@typescript-eslint/array-type` 使用 `Array<T>`，如 `Array<A | B>`。
+- 检查或修复这类问题时，扫描本次功能范围内的同类类型声明，并运行对应 lint 规则；不把普通对象字面量或已有合法的 `Mo[]` 当成缺陷，不借机扩大到全项目重构。
 
 ## 项目禁止修改范围（硬性）
 
@@ -58,7 +65,7 @@
 
 ### 禁止对话提示型注释
 
-实现注意点、FGUI 坑、协作提醒 → **只写在对话**，不写进源码。已有则等「检查代码」删除（见 code-check）。
+实现注意点、FGUI 坑、协作提醒 → **只写在对话**，不写进源码。已有则检查时只报告，用户明确要求修改才删除。
 
 ```typescript
 // ❌ 禁止
@@ -118,7 +125,7 @@ private updateDrawRedDot(): void { ... }
 
 ## 新建模块 Data/View 排版
 
-**仅约束「成员书写顺序 / 分区」用于新建或脚手架生成**；改旧文件勿为排版整文件挪方法（除非用户明确要求重排）。  
+**仅约束「成员书写顺序 / 分区」用于新建或脚手架生成**；改旧文件勿为排版整文件挪方法（除非用户明确要求重排）。
 **注释不在此限**：排版「仅新建」≠ 注释「仅新建」——后续往模块里加方法 / 字段仍须按上文「注释」写 `/** */`。
 
 **分区行**：默认区与区之间空行即可；方法多或跨职责时再加：
@@ -245,7 +252,7 @@ setData(mo: XxxLogMo, idx: number): void {
 | `Win` / `Pop` | 传入基本数据、编排流程（何时 fly / 播特效 / 发协议）；秒刷只处理本界面字段 | `setData(text)`、直接改子组件文案、`Tween.clearAll(子节点)`、代子组件跑秒刷 |
 | `Data` / `Mo` | 协议、状态，以及由这些数据推出的展示文案（如 `getTxt()`）；动画结束由 View 回调再发包 | 把展示串丢给 View 再由 View 回传；用固定 Timer 代替真动画时长 |
 
-反例：关界面后格子位置错乱——父级 `setXY` 但子组件缓动未停，或完成回调在中断后仍跑。  
+反例：关界面后格子位置错乱——父级 `setXY` 但子组件缓动未停，或完成回调在中断后仍跑。
 正例：`XiangongTreasureRewardItem.resetFly` / `onRemovedFromStage` 自清；Win 只调 `flyTo`/`hideAfterFly`/`resetFly`。
 
 ---
@@ -343,7 +350,7 @@ this.listenMgr.on(DailyCalendarData.I, EventType.change, this, this.refresh);
 
 ### 商店勾选提醒
 
-对齐 `ActShopData` + `ActTreasureTroveShopWin`：`eventChangeLater` + `EventType.change`。  
+对齐 `ActShopData` + `ActTreasureTroveShopWin`：`eventChangeLater` + `EventType.change`。
 勿用 `ShopEvent.NOTIFY_SINGLE_CHANGE` / `NOTIFY_ALL_CHANGE` 等带参自定义事件。
 
 ---
@@ -514,6 +521,10 @@ UiUtil.setVFields(this.vCardList, this);
 
 ## setCustomClass 与 BasicViews（防重复注册）
 
+### 关键注册名须显式书写
+
+不同 FGUI 包、组件或功能分支的 setUiResName、setCustomClass、Fn 注册等关键注册名必须在对应分支中显式写出完整名称。分支可正常使用 if / else if / else；禁止通过字符串拼接、动态前缀或通用映射生成注册名，避免包名与组件名错配且降低代码可读性。
+
 启动：`BasicViews.init()` 在登录前执行，对 **Common 包公共组件** 做全局 `fgui.UIObjectFactory.setExtension`。
 
 ### 原因（为何不该在 Win/Pop 再注册）
@@ -570,3 +581,34 @@ constructor() {
 | `init()` 里立刻 `updateRedDotsLater`（依赖 SC/背包） | 挪到 `onSC…` / 数据变更回调 |
 | 兄弟页签 Fn 互相 `addChild`（如主玩法挂累抽 GOAL） | 各自 `createChildOfFn(自己的Fn)`；入口靠 Function/`ENTRY`；改 Fn 后重审 `RedDots` |
 | `UiUtil.selectControllerByFnId`（core 带 `fnId`） | 迁到 `CommonViewUtil`；`core` 禁止游戏领域知识 |
+
+## 富文本颜色统一工具（硬性）
+
+- TypeScript 中设置富文本颜色必须调用统一工具 `Ubb.color(Colors.GREEN, text)`；颜色必须复用 `Colors` 的对应常量，禁止手写 `[color=...]...[/color]` 标签或重复硬编码已有颜色值。
+- 按达标/未达标状态着色时，复用 `CommonDataUtil.setColor(content, isPass)`；固定颜色使用 `Ubb.color`，不为固定颜色伪造达标条件。
+- 只对需要着色的片段调用工具，保留文案其余部分的默认颜色。例如“已累计1次”，仅对数字调用 `Ubb.color(Colors.GREEN, String(times))`，再与前后的普通文案拼接。
+- 确需新增颜色且 `Colors` 尚无对应常量时，先遵循项目的修改范围约束处理，不在业务代码中散落颜色字面量。
+- 编写、修改及代码检查均须核对本项；手写颜色标签或重复硬编码已有颜色应报告为统一工具复用问题。
+
+## RelateFnMo 主界面入口图标（硬性）
+
+- 注册或检查 `RelateFnMo` 时，必须先读取目标 Function 行，结合 `zjmArea`（主界面区域）、`belongToFid` / `foldFid`（入口归属/收纳）、`icon` / `iconHasSeason`（图标配置）和实际入口用途判断，不能只照抄相邻注册或因为 FGUI 已配置图标就选 `LIT_NONE`。
+- 确认为主界面入口的功能，必须显式 `.setLoadIconType(RelateFnMo.LIT_ACT)`，通过 `FnMo.actBtnUrl` 统一读取 Function 图标；即使同一功能也出现在其他界面的关联按钮中，仍遵循该规则。
+- `LIT_NONE` 仅用于确认由 FGUI 提供固定图标、无需加载功能入口图标的场景；不能用它绕过主界面入口缺失或占位的 Function 图标配置。
+- Function 入口字段为空、`icon` 为占位值或配置与需求不一致时，先向用户确认入口意图和配置归属；不得擅自修改配表或猜测为主界面入口。
+- 代码检查必须同时核对 Function 字段、`RelateFns` 注册及 `RelateFnMo.getIconUrl` 的取图链，报告实际配置依据。
+
+## Data / Mo 职责与多实例扩展（硬性）
+
+- 以业务对象的身份和职责划分 Data / Mo，不能因当前文档、协议或界面只涉及一条数据，就把本应属于单个业务对象的状态全部平铺到 Data 单例。例如大陆功能开启，即使当前只推送一个大陆，也应由 FunctionOpenMo 承载该大陆的数据。
+- Mo 管理单个业务对象的标识、配置、状态及派生判断；Data 管理协议收发、Mo 的创建与查找、当前对象或集合、模块事件及红点调度。对象自身的更新与清理归 Mo，Data 负责按生命周期编排。
+- 设计时必须考虑后续同类对象并存：各 Mo 的状态应相互独立，可由 Data 按业务 ID 管理；“当前显示哪一个”与“保存哪些对象”分开，不能将单对象协议误认为业务永远只有一个实例。当前是否建立集合、如何增删或选中，仍依据实际协议和需求；不虚构多对象协议、额外入口或未要求的展示规则。
+- 基础业务状态允许直接定义 public 字段；需要禁止重新赋值时可用 readonly。仅内部缓存、实现细节或确需维护不变量的状态使用 private，不为所有字段机械添加 private。getter 用于派生计算、转换或实际约束，禁止只返回同义私有字段的无意义透传，如 freeReward → reward、received → isReceived；应直接使用语义明确的字段名。
+- 代码检查必须检查 Data / Mo 职责、单实例假设和无意义 getter；不能只因当前只有一条数据或编译、lint 通过，就认定设计符合规范。
+
+## FGUI 字段声明与编辑器诊断（硬性）
+
+- FGUI 的 v* 字段由框架在运行时绑定，声明沿用项目写法，如 `vItemCell: ItemCell;`，不机械添加确定赋值断言 `!`。普通业务字段也不能仅为消除初始化诊断批量添加 `!`。
+- 编辑器报告“属性没有初始化表达式，且未在构造函数中明确赋值”等诊断时，先核对项目实际 tsconfig、使用的 TypeScript 版本及项目编译命令，确认是否与编辑器配置一致。项目编译通过时，不把编辑器采用的额外严格规则当作项目要求，不通过添加断言、伪造默认值或修改工程配置来强行消除诊断。
+- `!` 仅关闭编译器检查，不提供运行时赋值或空值保护。只有项目配置确有要求、运行时赋值链已确认且符合项目约定时，才针对具体字段使用；确有运行时未初始化问题应修正赋值或生命周期逻辑。无法消除的编辑器与项目诊断差异应在报告中如实说明。
+- 代码检查须核对新增断言是否必要；禁止因追求“编辑器零诊断”改动已经通过项目检查、符合既有写法的字段声明。

@@ -1,15 +1,11 @@
 ---
 name: fgui-ui-naming
-description: >-
-  Enforces cqone FGUI UI element naming: v + semantic + type suffix (vMonsterNameTxt,
-  vPassRewardBtn, vDrawMv, vPassRewardRedDot). Use when naming or renaming FGUI v*
-  nodes, reviewing UI field names, aligning XML with Win/Pop TS, setVFields lift
-  naming, or when the user mentions UI命名, 元素命名, v后缀, 规范命名, 重命名界面元素.
+description: cqone 新绑定 FGUI 元素命名、后缀校验，或用户明确要求规范历史 XML 与 TS 命名。
 ---
 
 # FGUI UI 元素命名（专属）
 
-**目的**：`v*` 一眼能看出**业务含义 + 控件类型**；XML 名与 TS 字段、策划用语一致。  
+**目的**：`v*` 一眼能看出**业务含义 + 控件类型**；XML 名与 TS 字段、策划用语一致。
 **配套**：发现元素用 [fgui-ui-elements](../fgui-ui-elements/SKILL.md)；类/方法规范用 [code-standards](../code-standards/SKILL.md)。本 skill 只管 **UI 节点命名**。
 
 **公式**：
@@ -51,30 +47,7 @@ v + 业务语义(驼峰) + 类型简写后缀
 - [ ] 4. XML name 与 TS 字段同名；再写逻辑
 ```
 
-### B. 规范既有命名（用户明确要求时才做）
-
-可做：改 `fgui/assets/<Pkg>/*.xml` 的 `name`，并同步本模块全部 TS 引用（含 `setVFields` 抬出的字段）。
-
-```
-- [ ] 1. 列清单：旧名 → 新名（附类型依据 + 策划对应）
-- [ ] 2. 不确定的先问用户，勿批量瞎改
-- [ ] 3. 改 XML `name="..."`（优先改 name，少动 id）
-- [ ] 4. 同步 TS 字段声明与所有引用
-- [ ] 5. 检查同包其它组件是否引用旧名（少见；relation 多用 id）
-- [ ] 6. 提醒用户：FairyGUI **重新发布**该包后运行时才生效
-```
-
-**勿主动全包重命名**存量历史模块，除非用户点名包/界面。
-
-### C. 能力边界（改名）
-
-| 能 | 不能/须用户 |
-|----|-------------|
-| 改源 XML 节点名 + TS | 编辑器里拖拽预览 |
-| 对照逻辑与策划提案 | 自动发布 `bin` |
-| 一批改完给新旧对照表 | 保证美术切图文件名（一般不动） |
-
----
+[仅用户明确要求历史改名时必读 XML 与 TS 同步流程及能力边界，勿主动改名](references/rename.md)
 
 ## 硬规则（摘要）
 

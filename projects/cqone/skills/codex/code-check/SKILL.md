@@ -1,159 +1,64 @@
 ---
 name: code-check
-description: >-
-  Checks cqone TypeScript for runtime/algorithm performance and whether
-  existing common utilities are reused instead of reinvented; identifies
-  dialogue-tip comments (坑/注意/需手动…) in the checked scope. Use when the
-  user says 检查代码, 性能检查, 代码性能, 算法性能, 有没有用通用方法, 复用检查,
-  or asks to audit hot paths / Dic vs LinkedDic / ArrayUtil reuse on a module
-  or diff. Complements code-standards (naming/comments) and does not replace
-  Bugbot/security review.
+description: cqone 检查代码、性能与复用审查。默认覆盖最近相关改动及注册，检查 import、状态清理、提示型注释和适用的 Win、副本专项。
 ---
 
-# cqone 代码检查（性能 + 通用方法 + 清对话提示注释）
+# cqone 代码检查（性能 + 通用方法 + 标记提示注释）
 
-**范围**：运行时性能、算法复杂度、是否复用项目已有通用能力；并清理「对话提示型」注释。  
-**不做**：命名/常规注释补全/排版（→ [code-standards](../code-standards/SKILL.md)）；安全专项（→ review-security）；通用缺陷扫雷可另用 Bugbot/OCR。
+**范围**：运行时性能、算法复杂度、是否复用项目已有通用能力；并标记「对话提示型」注释。
+**不做**：命名/常规注释补全/一般排版（import 分类与排版必须检查；→ [code-standards](../code-standards/SKILL.md)）；安全专项（→ review-security）；通用缺陷扫雷可另用 Bugbot/OCR。
 
-**默认检查对象**：用户指定的模块/文件；未指定则查当前打开文件或本次会话改动的 diff。
+**默认检查对象：最近新增或修改的代码（硬性）**。
+
+- 用户只说“检查代码”“帮我检查一下”等未明确限定范围时，默认检查本次任务最近新增或修改的全部代码，包括相关 Data / Mo / View、功能与协议注册、FGUI 绑定；不得仅检查当前选中文件。
+- VS Code 等编辑器自动附带的选中文件、打开文件、`@文件路径`、行号和符号引用只作为定位线索，不视为用户显式限定范围，也不能覆盖上述默认规则。
+- 只有用户在正文明确要求“只检查某文件/目录”“检查某模块”“检查这段代码”等，才按该范围检查；需要验证的调用链仍须跟到。
+- 先结合本轮及最近任务上下文确定改动集合，再用 Git / SVN 状态与 diff 核对；必须包含新增未跟踪文件，不能只看已跟踪文件的 diff。共享注册文件只评价本次相关改动，区分用户已有修改与本次新增代码，不把无关旧问题归因于本次。
+- 缺少任务上下文时，以工作区最近相关改动为起点；没有可识别改动或存在多个互不相关的候选任务时，说明情况并询问范围，不静默退回选中文件。
+- 开始检查时用一句话说明实际范围（例如“检查最近新增的天工投资模块及相关注册”），然后按完整范围执行。
 
 ---
+
+## import 分类与排版（必查）
+
+- 检查范围内 TypeScript 文件的 import 分类、重复导入和类型别名位置，不能因不检查一般排版而遗漏 import；不要求 import 分组之间留空行，沿用项目现有排版。
+- 默认按核心工具（core）、基础数据（base）、配置（cfg/conf/proto）、公共业务（biz）、当前模块、FGUI/Laya 类型别名分类；同一业务域的引用保持相邻，禁止新增 import 随意追加在类型别名之间。
+- 用户明确要求修改排版或整理 import 时，按上述分类整理当前指定文件；普通代码检查报告混排问题，未授权时不批量重排其它文件。
+- 保留用户要求注释留存的测试 import；只移动 import，不改业务代码或无关成员顺序。
+
+## 副本专项路由（条件触发）
+
+- **核心只读边界**：涉及地图生成/加载、AI/寻路、选敌/战斗、技能伤害、场景实体/同步等主程核心时，只读定位和报告，不主动修复、清注释或格式化；核心可能位于 biz/scene、biz/fight，不只 core 目录。业务可以调用既有接口，改核心需用户针对该范围明确授权或交主程处理。
+
+确定检查范围后、输出报告前，判断是否涉及副本进入/条件、场景类型/实例、玩法扣次/倍数、Boss/爬塔/组队、扫荡、结算/退出或场内 HUD。不能只匹配 biz/dungeon 目录：FnId/Fns、SceneFnTypeConf、目标玩法 Data/Win、PlayData/Plays、DockView、专用协议也可能承载这条链。
+
+- 命中时读取 [dungeon-module](../dungeon-module/SKILL.md) 与其 `references/review-checklist.md`，对本范围执行 D1–D5 和适用的 D6–D10，沿公共 callee 核对后再报遗漏。
+- PlayData 也服务非副本；只有其改动影响副本次数语义才展开相应副本调用者，不因任意 PlayId 引用扩成全副本审查。纯无关功能不触发，报告一句“不适用：范围未触及副本链”。
+- 报告必须有“副本专项：已通过 / 必须改 / 不适用 / 未验证”，附 D 编号、证据/原因与未验证的联调场景；公共链变更列受影响代表玩法。不覆盖已有性能、状态清理、FGUI 检查和本平台改代码的授权规则。
 
 ## Agent 必做顺序
 
 1. 读本 skill；细则见 [reference.md](reference.md)。
-2. 确定范围（路径或 diff）；若已配置 `codegraph_explore`，优先用它拉模块实现与调用关系；否则用 `rg` 和文件读取完成同等跟链。
-3. 按下方清单逐项检查；对「重复调用 / 缺防护 / 未复用」类结论，**必须跟到 callee 实现**再定论（见「跟链防误报」）。
+2. 按上方默认范围规则列出最近改动（含新增未跟踪文件），不要把编辑器附件当作范围限制；仓库有 .codegraph/ 时先用 codegraph_explore 或 codegraph explore拉模块实现与调用关系；否则用 `rg` 和文件读取完成同等跟链。
+3. 按下方链接逐项执行必查和适用专项，参考表仅查相关章节；对「重复调用 / 缺防护 / 未复用」类结论，**必须跟到 callee 实现**再定论（见 references/general.md）。
 4. 只报**可行动**问题（有位置 + 原因 + 建议）。
-5. 标记对话提示型注释（见清单 F）；仅在用户明确要求一并修改时才删除，并在报告中说明。
+5. 按清单 F 标记提示型注释。检查时只报告提示型注释和未使用的 import。仅在用户明确要求修改时才清理，保留副作用和仅用于类型的导入，先核实别名、动态引用及注册入口。
 6. **顺带跑清单 G（FGUI 屏幕适配）**：范围内出现 Win 类界面（含新增/改动的 `XxxWin.ts` 及其 FGUI 组件）时必须查，并在报告里显式标注「必须改 / 不必改 + 原因」。
 7. 输出固定报告格式；默认只报告，不改代码。
 
 ---
 
-## 跟链防误报（硬性）
+[每次必查调用链和 A–D，含状态生命周期与清理、定时器、事件、红点和工具复用](references/general.md)
 
-业务侧看似每次都重做的调用，底层常已做幂等。**未看 callee 源码不得报「重复/浪费」**。
+[涉及界面、列表时查 E](references/view.md)
 
-| 场景 | 动作 |
-|------|------|
-| `playLoop` / `setUrl` / `play` / loader | 跟到 `MvArea`→`UiMv.setUrl` 等实现；同 url 已 early-return 则**不报** |
-| `setData` / `refresh` / `numItems` | 跟到列表/组件是否同数据跳过或虚拟复用 |
-| `eventLater` / `runLater` / `RedDotTask` | 确认是否队列去重，再谈「重复刷」 |
-| 「手写了 X，该用 Y」 | 查实现或搜索确认 Y 的 API 与语义匹配后再报复用 |
+### F. 对话提示型注释（必查）
 
-跟链后若底层已防护：写进「已通过」一句即可，勿塞进建议改。
----
+检查 // 和 /** */。操作提醒、坑、协作备忘标为建议删除，职责或隐含业务原因保留。仅经明确授权才删，复述有价值的提示，勿补其他注释或改排版。疑难例见 [注释规范](../code-standards/references/comments.md)。
 
-## 检查清单
+[出现 Win 时必查屏幕适配清单 G](references/screen.md)
 
-### A. 数据结构与遍历
-
-- [ ] 频繁遍历用 `LinkedDic`（`.values` / `.keys`），避免热路径上对大 `Dic` 做 `for-in`
-- [ ] 勿对 `Dic` 假装有 `.keys`（只有 `LinkedDic` 有）
-- [ ] 聚合判断用 `dict.values.some` / 直接字段，**禁止** `getXxxArr()`（含排序）再 `some` 做红点/可见性
-- [ ] 能 O(1) 字典查的不要线性扫全表；能增量更新的不要每次全量重建
-
-### B. 算法与重复计算
-
-- [ ] 嵌套循环是否可改为字典 / 一次遍历
-- [ ] 同一次刷新内是否重复 `getRewardMos` / `filter` / `sort` 同一批数据（应缓存局部变量）
-- [ ] `refresh*` / `itemRenderer` / `enterFrame` 路径是否做了不必要的分配（临时大数组、反复 `new`）
-- [ ] 协议回包是否触发多余全量 UI 刷新（能局部刷则局部刷）
-
-### C. 定时器 / 事件 / 红点
-
-- [ ] Data 层红点必须 `RedDotTask` / `runLater`，禁止 `Timer.frameOnce`/`Timer.once` 刷红点
-- [ ] `eventChangeLater` 与红点 `runLater` 分离；勿用刷新界面代替刷红点
-- [ ] 监听用 `listenMgr`；离台/登出路径能清掉自己加的 Timer/Tween
-
-### D. 是否复用通用方法（优先用现成的）
-
-发现手写逻辑时，先对照 [reference.md](reference.md)「常用工具」与同模块先例，确认是否已有：
-
-| 场景 | 优先 |
-|------|------|
-| 数组遍历/过滤/求和/池化长度 | `ArrayUtil` |
-| 分组、arr↔set、建字典 | `DicUtil` |
-| 字典存取、有序遍历 | `Dic` / `LinkedDic` |
-| 延迟回调、去重 later | `Callback`、`EventDispatcher.eventLater` |
-| UI 子节点 `v*` 挂载 | `UiUtil.setVFields` |
-| 列表渲染回调 | `Callback.get` |
-| 活动配置按 `activityGroup` | `ActDataUtil` / `CommonAct*X` |
-| 倒计时文案等 | `CountdownUtil` 等 base 工具 |
-
-手写等价实现 → 报「未复用」，并指出应对工具/先例路径。
-
-### E. View / 列表特有
-
-- [ ] 虚拟列表：数据量大时是否 `setVirtual`（业务允许时）
-- [ ] `itemRenderer` 内勿做重逻辑（查全表、反复 `CfgMgr` 全扫）
-- [ ] 超设计尺寸列表是否外包 Com + `setVFields`（见 code-standards），避免错误撑布局导致额外刷新
-
-### F. 对话提示型注释（发现即标记）
-
-判定与禁写规则见 [code-standards](../code-standards/SKILL.md)「禁止对话提示型注释」。默认报告；用户明确要求一并修改时才删除。
-
-- [ ] 扫范围内 `//` / `/** */`：若主要在提醒「注意 / 需手动 / 记得 / FGUI 坑 / 协作备忘」，而非说明职责或业务原因 → 标记为待删除
-- [ ] 若用户要求修改且删除后提示仍有协作价值 → 在报告中复述要点
-- [ ] 勿借机补全其它注释或改排版；只在明确授权时删除提示型注释
-
-反例（应删）：`/** FGUI 为 image，需手动 touchable */`、`// 注意：基类也会绑 vClose，此处保证 touchable`  
-正例（保留）：`/** 抽奖动画会话号 */`、`// 同 url 已播则跳过`
-
-### G. FGUI 屏幕适配（Win 类界面，顺带查，硬性）
-
-**只查 Win 类界面**（`XxxWin` 及其加载的主组件），**不查** Pop / Item / Li / Com。
-
-判定顺序（先定 `posType` 再谈改不改）：
-
-1. 在 `XxxWin.ts` 取 `showStrategy`（`WinShowStrategy.*`），查 `src/script/biz/fn/data/WinShowStrategy.ts` 得到 `UiWinPosType`。
-2. 打开 `fgui/assets/<pkg>/<组件>.xml`，找**顶层** `<group ... advanced="true">`（无 `group="..."` 属性），看其 `<relation>` 是否为 `target=""` 且 `sidePair` 含 `center-center` 与 `middle-middle`。
-
-| `UiWinPosType` | 对应策略 | 是否必须改 |
-|----------------|----------|-----------|
-| `FULL_SCREEN` / `SAFE_SCREEN` / `SAFE_SIZE` | `WIN`、`WIN_SIMPLE`、`DOCK`、`DOCK_LOWER/UPPER`、`LOWER_POP`、`POP_SIMPLE`、`MSG`、`LOADING` | **必须改**：缺最外层高级组或缺少 `center-center,middle-middle` → 列进「必须改」 |
-| `CENTER` / `NONE` | `WIN_POP`、`POP`、`DOCK_TIP` | **不必改**：框架 `UiWinShowStrategy.layoutWin` 已整体居中（`setXY((layer.width-win.width)/2, …)`），内部按设计尺寸定位；再加容器居中会与框架居中叠加/冲突 |
-
-- [ ] 范围内每个 Win 组件按上表过一遍
-- [ ] **报告必须带「必须改 / 不必改」标签与一句原因**，禁止把 `WIN_POP`/`POP` 类界面当缺陷报
-- [ ] 不必改项只写进「已通过」一句，不进「必须改」
-
-依据（`UiWinShowStrategy.layoutWin` CENTER 分支）：`src/script/core/ui/UiWinShowStrategy.ts` 约 207–211 行 `win.ensureSizeCorrect(); win.setXY((layer.width - win.width) / 2, (layer.height - win.height) / 2);`
-
----
-
-## 报告格式
-
-```markdown
-## 代码检查：<范围>
-
-### 结论
-<一句话：有/无必须改项；性能与复用各几条；是否清理了提示注释；FGUI 适配几处必须改、几处按 CENTER/NONE 不必改>
-
-### 必须改
-- `path:行号附近` — 问题 — 建议
-
-### 建议改
-- `path:行号附近` — 问题 — 建议
-
-### 复用机会
-- `path` — 手写了 X — 应用 `Y.zzz`（参考 `path/to/example`）
-
-### 对话提示型注释（可选）
-- `path` — 原注释大意 — 建议删除或已按要求删除
-
-### FGUI 屏幕适配（顺带，见清单 G）
-- `fgui/assets/<pkg>/<组件>.xml`（`<策略名>` → `UiWinPosType.<X>`）— **必须改**：缺最外层高级组容器居中，需加 `<relation target="" sidePair="center-center,middle-middle"/>`
-- `fgui/assets/<pkg>/<组件>.xml`（`WIN_POP` → `CENTER`）— **不必改**：框架整体居中，内部按设计尺寸定位
-
-### 已通过（可选，极短）
-- …
-```
-
-无问题写「未发现必须改项」，可列 1～2 条观察，勿凑数。
-
----
+[输出前必读本平台固定报告模板，补上状态清理与副本专项结论](references/report.md)
 
 ## 与其它技能
 
@@ -164,3 +69,5 @@ description: >-
 | 本 skill | 性能 + 通用复用 + 标记对话提示型注释 |
 
 先完成本检查再改代码时：改完仍遵守 code-standards（含新增方法注释；仍禁写对话提示型注释）。
+
+[涉及富文本、颜色或主界面入口时必查](references/display.md)

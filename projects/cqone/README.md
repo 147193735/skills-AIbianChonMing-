@@ -6,11 +6,11 @@ This archive contains workflows specific to the cqone Laya/FairyGUI project and 
 
 | Agent | Skills | Source snapshot |
 | --- | ---: | --- |
-| Cursor | 8 | `skills/cursor/` |
-| VS Code / Copilot | 8 | `skills/vscode/` |
-| Codex | 9 | `skills/codex/` |
-| WorkBuddy | 9 | `skills/workbuddy/` |
-| CodeBuddy | 9 | `skills/codebuddy/` |
+| Cursor | 9 | `skills/cursor/` |
+| VS Code / Copilot | 9 | `skills/vscode/` |
+| Codex | 10 | `skills/codex/` |
+| WorkBuddy | 10 | `skills/workbuddy/` |
+| CodeBuddy | 10 | `skills/codebuddy/` |
 
 The Codex archive additionally contains `gain-reward-prize-type`. Several same-named skills differ between agents, so the two directories are preserved independently and must not be overwritten by bulk synchronization.
 
@@ -37,3 +37,7 @@ Both scripts refuse to replace a non-link skill by default. After reviewing the 
 ## Reuse Policy
 
 When another project needs one of these workflows, copy the skill into that project's archive. Do not make the new project depend on this archive or add the skill to the generic library without explicit confirmation that it is project-independent.
+
+## Dungeon workflow
+
+`dungeon-module` covers cqone dungeon development and conditional D1–D10 review. `code-check` routes matching gameplay changes to it. Knowledge/process: `C:/Users/lu/Desktop/MyFeatures/features/Dungeon.md`. Install only this addition with `-OnlySkills dungeon-module`; installers retain their normal full-install behavior when omitted.

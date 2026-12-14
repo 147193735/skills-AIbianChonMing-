@@ -1,19 +1,13 @@
 ---
 name: fgui-ui-elements
-description: >-
-  Discovers cqone FGUI UI elements (v* children, controllers, transitions) from
-  package XML under fgui/assets, mirroring the FairyGUI ui-extensions「拷贝生成代码」
-  rules. Use proactively when implementing or wiring a Win/Pop/Item from an
-  existing FGUI package, when the user gives a FGUI 包名, when combining 策划文档
-  with UI binding, or when mentioning 界面元素, 拷贝生成代码, fgui 字段, vFields,
-  setVFields, or UI 元素清单.
+description: cqone 既有 FGUI 包接入、界面元素清单、拷贝生成代码、vFields 绑定前，从 XML 核实子节点、控制器和动效。
 ---
 
 # FGUI 界面元素发现（开发前置）
 
 **目的**：写业务代码前先掌握「界面上已有哪些 `v*` 元素」，再结合策划文档；对作用不明的元素**主动询问**，避免猜绑。
 
-**数据源**：仓库 `fgui/assets/<包名>/`（与编辑器插件同源，**不依赖** FairyGUI 是否打开）。  
+**数据源**：仓库 `fgui/assets/<包名>/`（与编辑器插件同源，**不依赖** FairyGUI 是否打开）。
 **插件对照**：`C:/Users/lu/AppData/Roaming/FairyGUI-Editor/plugins/ui-extensions` 的「拷贝生成代码」；规则见 [reference.md](reference.md)。
 
 配套：[code-standards](../code-standards/SKILL.md)（类/方法/`v*` 注释）、[fgui-ui-naming](../fgui-ui-naming/SKILL.md)（**`v*` 语义+类型后缀命名 / 改名**）、[laya-module-scaffold](../laya-module-scaffold/SKILL.md)、[my-features](../my-features/SKILL.md)、活动另过 [acts-module](../acts-module/SKILL.md)。
@@ -60,7 +54,7 @@ node scripts/list-fgui-fields.js --root PROJECT --pkg Pkg
 node scripts/list-fgui-fields.js --root PROJECT --pkg Pkg --com XxxWin
 ```
 
-输出：按组件分组的 `v*` 字段声明（类型规则与「拷贝生成代码」对齐）。  
+输出：按组件分组的 `v*` 字段声明（类型规则与「拷贝生成代码」对齐）。
 脚本不可用时：直接读各组件 xml 的 `displayList` / `controller` / `transition`，规则见 [reference.md](reference.md)。
 
 ### 3. 结合策划、有疑必问
@@ -86,26 +80,7 @@ node scripts/list-fgui-fields.js --root PROJECT --pkg Pkg --com XxxWin
 
 ---
 
-## 与插件的关系
-
-| | 编辑器「拷贝生成代码」 | 本 skill |
-|--|------------------------|----------|
-| 输入 | 当前选中组件 | 包名（+ 可选组件名） |
-| 产出 | 剪贴板字段声明 | 开发用元素清单 + 疑问清单 |
-| 环境 | FairyGUI 打开 | 只读仓库 XML |
-
-逻辑对齐即可，**不要**要求用户先点插件再粘贴。
-
----
-
-## 插件能力索引（ui-extensions，备查）
-
-完整能力不在本 skill 展开；开发摸元素只需「拷贝生成代码」同源规则。其余菜单项：
-
-- 打开节点树 / 查找 Controller 引用 / 查找未使用资源 / 查找显示列表中节点 / 查找非正常跨包资源
-- 检视器：拷贝生成代码；XYWH 输入支持运算
-
----
+[需要插件能力对照或排查生成差异时查阅](references/plugin.md)
 
 ## 自检
 
