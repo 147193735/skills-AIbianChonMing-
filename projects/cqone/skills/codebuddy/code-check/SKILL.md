@@ -50,7 +50,7 @@ description: cqone 检查代码、性能与复用审查。默认覆盖最近相�
 
 [每次必查调用链和 A–D，含状态生命周期与清理、定时器、事件、红点和工具复用](references/general.md)
 
-[涉及界面、列表时查 E](references/view.md)
+[涉及界面、列表时查 E，核对控制器与代码是否重复控制显隐](references/view.md)
 
 ### F. 对话提示型注释（必查）
 

@@ -38,7 +38,7 @@ description: cqone TypeScript 新建、修改、脚手架及规范审查。涵�
 - [新文件、增改声明或注释规范](references/comments.md)
 - [新文件顺序、模块 Data/View 排版、脚手架](references/layout.md)
 - [命名、类后缀、方法名](references/naming.md)
-- [界面生命周期、列表、组件注册、Win 适配](references/ui.md)
+- [界面生命周期、控制器优先、列表、组件注册、Win 适配](references/ui.md)
 - [FGUI 字段、编辑器诊断](references/fgui.md)
 - [Data/Mo、养成依赖、事件、多实例、状态与清理](references/data.md)
 - [职责分配、封装、资源所有权或编码禁忌审查](references/ownership.md)

@@ -1,5 +1,7 @@
 ## 界面类（extends Win / UiComp）
 
+**控制器优先**。元素显隐、样式等表现优先由 FGUI 控制器管理，业务代码只切换状态。已绑定的属性避免再用 visible 等重复控制，便于资源热更，减少微信小游戏因代码改动重新提审。 先核对各套资源的绑定和空状态。控制器难以表达的独立条件可由代码处理。
+
 **只执行一次**：`constructor` → `initUi`
 **每次 show**：`onAddedToStage`（首次）→ `initData`（每次 show）
 

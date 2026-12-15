@@ -8,3 +8,5 @@ alwaysApply: false
 
 仅 cqone。编辑或审查 TS 前读取 `~/.cursor/skills/code-standards/SKILL.md`，先核实项目禁止修改范围，再按任务读取专项并自检。检查代码用 `~/.cursor/skills/code-check/SKILL.md`，清单 H 必须审核后才删。
 检查时只报告提示型注释和未使用的 import。仅在用户明确要求修改时才清理，保留副作用和仅用于类型的导入，先核实别名、动态引用及注册入口。
+
+元素显隐、样式等表现优先由 FGUI 控制器管理，业务代码只切换状态。已绑定的属性避免再用 visible 等重复控制，便于资源热更，减少微信小游戏因代码改动重新提审。
