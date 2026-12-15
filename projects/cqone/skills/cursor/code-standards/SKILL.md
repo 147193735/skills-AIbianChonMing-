@@ -42,7 +42,7 @@ description: cqone TypeScript 新建、修改、脚手架及规范审查。涵�
 - [FGUI 字段、编辑器诊断](references/fgui.md)
 - [Data/Mo、养成依赖、事件、多实例、状态与清理](references/data.md)
 - [职责分配、封装、资源所有权或编码禁忌审查](references/ownership.md)
-- [文本 ID、模块编号、富文本颜色](references/text.md)
+- [新增模块必查 ModuleId 登记、编号顺序与主程通知、文本 ID、富文本颜色](references/text.md)
 - [功能注册、RelateFnMo 入口图标](references/entry.md)
 - [红点、Fn 层级、页签挂载与时序](references/red-dot.md)
 
