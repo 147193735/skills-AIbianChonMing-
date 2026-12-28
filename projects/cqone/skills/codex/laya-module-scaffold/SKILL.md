@@ -74,7 +74,7 @@ node scripts/scaffold-module.js treasureVault --acts --full --project C:/myPro/c
 - **自动**：`Modules.ts`、`Fns.ts`（`FnId.TODO` 占位）
 - **手动**：`Protos.ts`、`RedDots.ts`、`Wins.ts`、`BasicViews.ts` → 见 **MyFeatures/checklists/** 清单（不进工程）
 
-脚本会在 conf 中写入/使用标记：`// @scaffold:modules-import` 等（若缺失则自动插入）。
+脚本按当前 import 区末尾、Modules.datas() 数组末尾（保留 RelateFnData.I 及其说明在最后）和 Fns.init() 末尾顺延追加，不写入或依赖旧 @scaffold 标记。手工补注册也按各分组末尾顺延，交付前用 SVN/Git diff 核对历史顺序与初始化依赖。
 
 ---
 

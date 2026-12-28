@@ -39,7 +39,7 @@ codegraph 不可用（无索引/error）时再 Read；报告里对跟过链的�
 | `getXxxArr().some(...)` 仅做有无判断 | `dict.values.some(...)` 或维护计数/标志 |
 | 每次 refresh 重建全部 slot/mo | 按 id 增量更新；或确保只在结构变化时 `ensure*` |
 | `for (let k in dic)` 扫大表 | `LinkedDic` + `.values`；或业务侧维护有序列表 |
-| 嵌套 `for` 配表 × 背包 | 先建 `Dic`/`Set` 再查 |
+| 嵌套 `for` 配表 × 背包 | 按键建 `Dic` 或用 `DicUtil.arrToSetObj()` 建成员表再查 |
 | 同一 refresh 内多次 `getRewardMos(id)` | 局部变量缓存 |
 | Data 里 `Timer.frameOnce` 刷红点 | `RedDotTask.runLater()` |
 | 手写 `arr.filter(...).length` 计数 | 看 `ArrayUtil` 是否已有等价 |

@@ -17,6 +17,8 @@ description: cqone 功能实现前定位模块，交付时维护 MyFeatures 功�
 
 ## 何时必须更新
 
+新功能按首次实现时间从早到晚追加到 `FEATURES.md` 文件末尾，已有功能原位更新。
+
 在 cqone 中完成以下任一情况后，**同一会话内**更新 MyFeatures：
 
 1. 新建 biz/acts 功能模块（有独立 FGUI 包或主 Win）

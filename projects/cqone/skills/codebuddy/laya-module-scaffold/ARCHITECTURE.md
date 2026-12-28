@@ -55,13 +55,6 @@ constructor → setWinMo → [加载资源] → initUi
   → hide → onRemovedFromStage
 ```
 
-## scaffold 标记位置
+## 注册位置
 
-脚本在以下标记处插入新模块注册：
-
-```typescript
-// @scaffold:modules-import   // Modules.ts import 区
-// @scaffold:modules-data     // datas() 数组，RelateFnData.I 之前
-// @scaffold:fns-import       // Fns.ts import 区
-// @scaffold:fns-reg          // Fns.init() 末尾
-```
+脚本按当前 import 区末尾、Modules.datas() 数组末尾（保留 RelateFnData.I 及其说明在最后）和 Fns.init() 末尾顺延追加，不写入或依赖旧 @scaffold 标记。手工补注册也按各分组末尾顺延，交付前用 SVN/Git diff 核对历史顺序与初始化依赖。

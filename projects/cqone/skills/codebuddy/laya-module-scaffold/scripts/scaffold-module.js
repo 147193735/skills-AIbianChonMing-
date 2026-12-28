@@ -21,13 +21,6 @@ const MY_FEATURES_ROOT = process.env.MY_FEATURES
     || path.join(os.homedir(), "Desktop", "MyFeatures");
 const MY_FEATURES_CHECKLISTS = path.join(MY_FEATURES_ROOT, "checklists");
 
-const MARKERS = {
-    modulesImport: "// @scaffold:modules-import",
-    modulesData: "// @scaffold:modules-data",
-    fnsImport: "// @scaffold:fns-import",
-    fnsReg: "// @scaffold:fns-reg",
-};
-
 function usage() {
     console.log(`用法: node scripts/scaffold-module.js <moduleName> --biz|--acts [mode] [options]
 
@@ -271,120 +264,58 @@ export default class ${names.moClass} {
 `;
 }
 
-function insertBeforeMarker(content, marker, insertion) {
-    const line = insertion.trimEnd() + "\n";
-    if (content.includes(line.trim())) {
-        return { content, changed: false };
-    }
-    const idx = content.indexOf(marker);
-    if (idx === -1) {
-        throw new Error(`未找到标记: ${marker}`);
-    }
-    return { content: content.slice(0, idx) + line + content.slice(idx), changed: true };
-}
+// 按当前注册区定位，旧 @scaffold 标记可能已落在历史注册中间。
+function appendRegistration(content, names, scope, isData) {
+    const eol = content.includes("\r\n") ? "\r\n" : "\n";
+    const lines = content.split(eol);
+    const name = isData ? names.dataClass : names.winClass;
+    const sub = isData ? "data" : "view";
+    const importLine = 'import ' + name + ' from "../../' + scope + '/' + names.folder + '/' + sub + '/' + name + '";';
+    const method = isData ? /^    static datas\(\)/ : /^    static init\(\)/;
+    const start = lines.findIndex(line => method.test(line));
+    const end = lines.findIndex((line, i) => i > start && /^    \}\s*$/.test(line));
+    if (start < 0 || end < 0) throw new Error("无法定位注册方法 " + name);
 
-function ensureScaffoldMarkers(modules, fns) {
-    let changed = false;
-
-    if (!modules.includes(MARKERS.modulesImport)) {
-        const next = modules.replace(
-            /(import ActTreasureVaultData[^\n]+\n)(\s*\n\/\*\*)/,
-            `$1${MARKERS.modulesImport}\n$2`
-        );
-        if (next !== modules) {
-            modules = next;
-            changed = true;
-        } else {
-            const fallback = modules.replace(
-                /(\n)(\/\*\*\n \* 业务模块注册)/,
-                `\n${MARKERS.modulesImport}\n$2`
-            );
-            if (fallback !== modules) {
-                modules = fallback;
-                changed = true;
+    const body = lines.slice(start + 1, end);
+    const registered = isData
+        ? body.some(line => line.trim().replace(/,$/, "") === name + ".I")
+        : body.some(line => line.trimStart().startsWith("FnMo.reg(") && line.replace(/\s/g, "").includes("," + name + ")"));
+    if (!registered) {
+        let at = end;
+        if (isData) {
+            at = lines.findIndex((line, i) => i > start && i < end && /^        \];\s*$/.test(line));
+            if (at < 0) throw new Error("无法定位 Modules.datas 数组末尾");
+            const last = lines.findIndex((line, i) => i > start && i < at && /^\s*RelateFnData\.I,?\s*$/.test(line));
+            if (last >= 0) {
+                at = last;
+                while (at > start && lines[at - 1].trimStart().startsWith("//")) at--;
             }
         }
-    }
-    if (!modules.includes(MARKERS.modulesData)) {
-        const next = modules.replace(
-            /(ActTreasureVaultData\.I,\r?\n)(            \/\/ 这个保持在最后初始化)/,
-            `$1            ${MARKERS.modulesData}\r\n$2`
-        );
-        if (next !== modules) {
-            modules = next;
-            changed = true;
-        }
-    }
-    if (!fns.includes(MARKERS.fnsImport)) {
-        const next = fns.replace(
-            /(import DemonTowerRefineWin[^\n]+\n)(\s*\n\/\*\*)/,
-            `$1${MARKERS.fnsImport}\n$2`
-        );
-        if (next !== fns) {
-            fns = next;
-            changed = true;
-        } else {
-            const fallback = fns.replace(
-                /(\n)(\/\*\*\n \* 功能注册)/,
-                `\n${MARKERS.fnsImport}\n$2`
-            );
-            if (fallback !== fns) {
-                fns = fallback;
-                changed = true;
-            }
-        }
-    }
-    if (!fns.includes(MARKERS.fnsReg)) {
-        const next = fns.replace(
-            /(FnMo\.reg\(FnId\.ACT_TREASURE_VAULT, ActTreasureVaultWin\);\r?\n)(\r?\n    \})/,
-            `$1        ${MARKERS.fnsReg}\r\n$2`
-        );
-        if (next !== fns) {
-            fns = next;
-            changed = true;
-        }
+        while (at > start && !lines[at - 1].trim()) at--;
+        if (isData && /^\s*\w+\.I\s*$/.test(lines[at - 1])) lines[at - 1] += ",";
+        lines.splice(at, 0, isData ? "            " + name + ".I," : "        FnMo.reg(FnId.TODO, " + name + "); // TODO: FnId");
     }
 
-    return { modules, fns, changed };
+    if (!lines.some(line => line.trim().replace(/'/g, '"').replace(/;?$/, ";") === importLine)) {
+        let at = start;
+        while (at > 0 && !/^import .+ from ["'].*["'];\s*$/.test(lines[at - 1])) at--;
+        if (!at) throw new Error("无法定位 import 区末尾 " + name);
+        lines.splice(at, 0, importLine);
+    }
+    return lines.join(eol);
 }
 
 function patchConf(names, scope, confView, { dryRun }) {
-    const modulesPath = path.join(confView, "Modules.ts");
-    const fnsPath = path.join(confView, "Fns.ts");
-
-    let modules = fs.readFileSync(modulesPath, "utf8");
-    let fns = fs.readFileSync(fnsPath, "utf8");
-
-    const ensured = ensureScaffoldMarkers(modules, fns);
-    modules = ensured.modules;
-    fns = ensured.fns;
-    if (ensured.changed) {
-        console.log("  写入 scaffold 标记到 conf/view");
-        if (!dryRun) {
-            fs.writeFileSync(modulesPath, modules, "utf8");
-            fs.writeFileSync(fnsPath, fns, "utf8");
-        }
-    }
-
-    const importPath = `../../${scope}/${names.folder}/data/${names.dataClass}`;
-    const winImportPath = `../../${scope}/${names.folder}/view/${names.winClass}`;
-
-    const r1 = insertBeforeMarker(modules, MARKERS.modulesImport, `import ${names.dataClass} from "${importPath}";\n`);
-    const r2 = insertBeforeMarker(r1.content, MARKERS.modulesData, `            ${names.dataClass}.I,\n`);
-    if (r1.changed || r2.changed) {
-        console.log(`  更新: ${modulesPath}`);
-        if (!dryRun) fs.writeFileSync(modulesPath, r2.content, "utf8");
-    } else {
-        console.log(`  跳过(Modules 已注册): ${names.dataClass}`);
-    }
-
-    const r3 = insertBeforeMarker(fns, MARKERS.fnsImport, `import ${names.winClass} from "${winImportPath}";\n`);
-    const r4 = insertBeforeMarker(r3.content, MARKERS.fnsReg, `        FnMo.reg(FnId.TODO, ${names.winClass}); // TODO: FnId\n`);
-    if (r3.changed || r4.changed) {
-        console.log(`  更新: ${fnsPath}`);
-        if (!dryRun) fs.writeFileSync(fnsPath, r4.content, "utf8");
-    } else {
-        console.log(`  跳过(Fns 已注册): ${names.winClass}`);
+    const updates = ["Modules.ts", "Fns.ts"].map(file => {
+        const target = path.join(confView, file);
+        const content = fs.readFileSync(target, "utf8");
+        const next = appendRegistration(content, names, scope, file === "Modules.ts");
+        return { target, content, next };
+    });
+    for (const { target, content, next } of updates) {
+        if (content === next) continue;
+        console.log("  更新: " + target);
+        if (!dryRun) fs.writeFileSync(target, next, "utf8");
     }
 }
 
@@ -394,6 +325,7 @@ function writeChecklist(names, scope) {
 # 禁止写入 cqone 工程目录（易误提交 SVN）；本文件仅存于 MyFeatures/checklists/
 # 模块: ${scope}/${names.folder}
 # Protos / RedDots 不自动改 conf，请手工完成。
+# 注册及 import 按各分组末尾顺延，保留固定末项，使用 SVN/Git diff 复核。
 
 ## 1. FnId
 # 在 src/script/conf/data/FnId.ts 增加枚举值

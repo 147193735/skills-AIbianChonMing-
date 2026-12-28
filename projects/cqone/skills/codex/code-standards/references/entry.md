@@ -8,3 +8,7 @@
 
 
 - [ ] 关键注册名须显式书写：不同 FGUI 包、组件或功能分支的注册调用须显式写出完整名称；分支可正常使用 `if` / `else if` / `else`，但禁止通过字符串拼接、动态前缀或通用映射生成 `setUiResName`、`setCustomClass`、Fn 注册等关键注册名。
+
+## 共享注册文件顺延追加（硬性）
+
+新增模块时，Fns、Modules、Protos、FnId、ModuleId、RedDots、RelateFns、ShowRuleConf、BasicViews 等按各自注册区的实际末尾顺延追加。同一模块连续书写，import 放所属分类末尾，已有多行命名导入在列表末尾追加，业务 import 在 FGUI 别名前。禁止按功能相似性、参考模块位置或旧脚手架标记插入历史项之间，保留历史顺序和排版。固定分组按组末尾追加，遇到初始化依赖或固定末项保留约束及其注释（如 RelateFnData.I 必须最后），交付说明依据。用 SVN/Git diff 和上下文逐区核对，另查未跟踪文件。

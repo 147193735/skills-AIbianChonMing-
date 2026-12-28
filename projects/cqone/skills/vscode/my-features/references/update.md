@@ -1,8 +1,8 @@
 ## 更新步骤（必做）
 
 1. 读 `C:/Users/lu/Desktop/MyFeatures/FEATURES.md` 与 `_template.md`
-2. **新建**：复制模板为 `features/<主FGUI包名>.md`，填表；在 `FEATURES.md` 追加一块（见文件末尾模板）
-3. **变更**：改对应详情 + 必要时改索引块
+2. **新建**：用 `_template.md` 创建并填写 `features/<主FGUI包名>.md`。先确认索引中没有该功能，再按首次实现时间从早到晚，将新功能逐块追加到 `FEATURES.md` 文件末尾（中文标题、包名、目录、FnId、详情链接）。禁止按活动、模块或包名插入历史记录中间。
+3. **变更**：更新对应详情，必要时原位修改已有索引块，保留原顺序，禁止重复追加
 4. 附属包只写在详情「FGUI」表，不单独占索引块（除非独立成功能）
 5. 在 `C:/Users/lu/Desktop/MyFeatures` 执行 git 提交（用户未禁止提交时）：
 
@@ -46,7 +46,7 @@ git commit -m "docs: add/update <中文名> (<PkgName>)"
 ## 自检
 
 ```
-- [ ] FEATURES.md 有对应块
+- [ ] FEATURES.md 中该功能只有一块，新增块按首次实现时间顺序追加在末尾，已有块相对顺序不变
 - [ ] features/<包名>.md 已建/已更新
 - [ ] FnId、包名与代码一致
 - [ ] 配置表已整理（忽略 Item / Function 等基础大表）
