@@ -12,7 +12,9 @@
 
 - 核对 FnId/Fns 的实际 Win 和动态 setWinMo 资源分支；FGUI 组件名不保证有同名 TS 类。
 - 核对 SceneTypeId、SceneTypeCo、SceneCo.sceneType/id、sceneUid 和 GamePlayTimes/PlayId；数字按当前配置/常量，不臆造。
-- 新场景类型在 `biz/dungeon/data/SceneFnTypeConf.ts` 注册。新 Data/协议/窗才分别核对 Modules/Protos/Wins/WinId，不要求重复注册已存在的 DungeonData/PlayData、公共组件或公共回包。
+- 多 FnId 逐项核对配置用途、打开调用与 Fns/Wins 注册；排行等数据键不等于独立窗口入口。
+- 检查占位 ID 是否写入 SceneTypeFnFo.insDic/insArr；验证配置缺失时不进入公共建塔、不影响其他副本初始化。
+- 新场景类型在 `biz/dungeon/data/SceneTypeFnFoReg.ts` 注册。新 Data/协议/窗才分别核对 Modules/Protos/Wins/WinId，不要求重复注册已存在的 DungeonData/PlayData、公共组件或公共回包。
 - 专用协议要按场景/实例分流；共享 BossData 的全部协议不是每个玩法的必需项。核对生成协议字段，不手改 netProto.ts/cfg 生成定义。
 
 ## D2 入口、条件与换场景（必查）
@@ -25,7 +27,7 @@
 
 ## D3 次数、扫荡与倍数（必查，无次数时注明）
 
-- `DungeonDataUtil.getGameplayTimeId(sceneId, monsterId?)` 按 reduceType 取 Monster.gamePlayTimesId 或 SceneType.challengeGamePlayId；SceneFnType.playId 在按怪扣次时为 0。
+- `DungeonDataUtil.getGameplayTimeId(sceneId, monsterId?)` 按 reduceType 取 Monster.gamePlayTimesId 或 SceneType.challengeGamePlayId；SceneTypeFnFo.playId 在按怪扣次时为 0。
 - GamePlayTimes 自动建立 PlayMo；Plays 负责变化回调等扩展。无次数玩法不强制创建 PlayId；不同场景可共享次数，例如上古仙域复用 DEMON_REALM_BOSS。
 - 验证 0/1/足够次数、倍数不足、可购/不可购、购买/存储上限、道具/货币不足、恢复/跨天与多 PlayId；确认 UI、场内、红点和实际请求使用同一来源，不自行重复扣数或发奖。
 - 公共扫荡：DungeonSweepCom → checkDungeonChallengeTimes(isSweep) → checkCanSweep → reqGamePlayAction；核对 SceneType.isOneClickSweep、扫荡列表与请求 playId/sceneId。专用扫荡玩法跟自己的真实链，不能强套公共请求。
@@ -48,13 +50,14 @@
 
 ## D6 爬塔 / 进度（按需）
 
-- 用实际 isTowerScene/BaseTowerMo 与玩法入口确认形态；异界墟境当前未设置 isTowerScene，不因名字“塔”强套。
+- 结合玩法入口、注册和实际进度模型确认形态，不因名字“塔”强套。
+- `DungeonWinFo.isTower()` 看 towerLineType，不等同于 isTowerScene。`ALL_LINE` 覆盖未通关、同层、跨层、末关及次数耗尽；跨层时 `getTargetMo()` 在下一层，`getSweepSceneCo()` 仍在上一层。核对 `DungeonWin.renderFloorItem` 的 `isCurFloorSweepRedDot` 跟随挑战层是否符合需求，勿默认它表示可扫荡层。
 - 未通关/已通关、下一层条件不足、顶层无下一层、跳层上限、神兵塔等自定义层名/映射；跳层后关卡/次数和结果正确，旧流程被中断。
 
 ## D7 Boss / 多怪 / 父子地图（按需）
 
 - 统一给公共组件 BossMonsterMo；协议转换留在 Data。检查活态、复活/CD、出生前后、归属/参与奖励与空全量同步，不在 Item 再维护第二套 Boss 真值。
-- SceneFnTypeConf 的 parentSceneType、小地图怪物来源和场景 ID 匹配；父场景→NPC→子场景、已在子场景、不同实例、返回父场景都验证。
+- SceneTypeFnFoReg 的 parentSceneTypeId、小地图怪物来源和场景 ID 匹配；父场景→NPC→子场景、已在子场景、不同实例、返回父场景都验证。
 - 按怪 PlayId、ReviveBossData、NoticeData、采集/特殊 NPC 根据需求接入；Boss 复活与玩家 ReviveData 是不同能力。
 
 ## D8 组队 / 协助（按需）
@@ -68,10 +71,12 @@
 - 开启前/进行中/关闭后、跨天区间、赛季/服务器上下文变更；使用服务器时间，核对秒/毫秒与开放配置。
 - 名次/伤害/归属包含正确跨服身份；过期邀请或旧服回包不污染新上下文，退出落点符合玩法约定。
 
-## D10 场内 HUD 与联动（按需）
+## D10 场内 HUD 与联动（涉及即必查）
+
+- D10-Dock：从场景判断追到实际创建、包名、package.xml、DockView.xml、gearDisplay、setCustomClass 和退场恢复，对照幻兽秘境或幽冥试炼。随 Dock 显隐的常规 HUD 优先复用；新增组件归 Dock 包、挂 DockView.xml，由场景控制器切换，TS 可留业务目录。无独立需求却放玩法包或由 DockView 另建 Win 手管 show/hide，列「必须改」。独立层级、生命周期或按需加载确有依据时列例外并检查释放；证据不足标未验证。不得仅凭类名或 DOCK 策略判定。
 
 - UI 复用检查：按 Dungeon.md 组件速查查血条/头像/竞争者、搜刮/提醒、次数/倒计时、模型/奖励、小地图/采集/召集/结算等适用能力，确认实际 FGUI 资源绑定和公开接口；自动监听场景的组件不重复绑事件，不调用 private 刷新方法。
-- SceneFnTypeConf 的 smallMap、showPlayTimePlayIds、层数、倒计时位置及结果窗口/文字；专用 DockView 注册、控制器页与进出场恢复，不覆盖其他玩法。
+- SceneTypeFnFoReg 的 smallMap、showPlayTimePlayIds、层数、倒计时位置及结果窗口/文字；专用 DockView 注册、控制器页与进出场恢复，不覆盖其他玩法。
 - 红点回调、助手/挑战倍数、PrivilegeSceneBtnConf、主动复活/提醒、玩家复活、协助、PlayRuleCloseZoomConf 按需求逐一标适用/不适用。
 - FGUI 节点/控制器来自 XML；Win 屏幕适配继续执行 code-check 当前平台原有清单，CENTER/NONE 不能当缺陷。
 

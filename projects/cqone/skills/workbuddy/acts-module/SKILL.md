@@ -5,6 +5,9 @@ description: cqone 活动开发与检查。涉及 acts、ActWin、CommonAct、�
 
 # cqone 活动模块（acts）
 
+- 系列活动首版按 Act + 统一主题词 + 协议去掉开头 Act 后的完整关键词核对，优先于普通同名规则。仅 acts 目录可省略 Act。国庆系列统一用 NationalDay，ActBlessingTree.proto 对应 acts/nationalDayBlessingTree 和 ActNationalDayBlessingTree。主题词只加一次，其他系列先确认并登记主题词。后续复用主题包仍按原规则豁免，ActAct 始终必须改。
+活动前缀 Act 只写一次。检查代码目录、类名、FGUI 包名、组件名和绑定引用，ActAct 等重复前缀属于复制错误，必须列入「必须改」并给出正确名称和定位。此项独立于协议接入状态及主题复用豁免，所有主题均查。按完整词识别，避免误报 ActActivity。
+
 活动玩法写在 `src/script/acts/<module>/`；公共壳在 `src/script/biz/act/`。
 **新建或大改活动前必须先完成本 skill 选型**；再跑 [laya-module-scaffold](../laya-module-scaffold/SKILL.md)；写代码遵守 [code-standards](../code-standards/SKILL.md)；有 FGUI 包时先 [fgui-ui-elements](../fgui-ui-elements/SKILL.md)；交付后 [my-features](../my-features/SKILL.md)。
 

@@ -1,10 +1,12 @@
 ---
 description: cqone 副本开发、场景进入/结算/退出与代码检查专项路由
-globs: '**/biz/dungeon/**/*.ts,**/biz/play/**/*.ts,**/SceneFnTypeConf.ts,**/SceneTypeId.ts'
+globs: '**/biz/dungeon/**/*.ts,**/biz/play/**/*.ts,**/SceneTypeFnFoReg.ts,**/SceneTypeFnFo.ts,**/SceneTypeId.ts,**/DockView.ts,**/*Dock*.ts,**/fgui/assets/Dock/**/*.xml,**/*Dock*.xml'
 alwaysApply: false
 ---
 
 # 副本专项
+
+场内 HUD 开发和检查必查 D10-Dock：常规组件归 Dock 包、挂 DockView.xml，由控制器显隐，TS 可留业务模块。无依据跨包或另建 Win 管理显隐列必须改；独立需求须举证。
 
 开发/检查 cqone 副本或修改其场景、扣次、扫荡、结果、退出链时，读取 `~/.cursor/skills/dungeon-module/SKILL.md` 及 `references/review-checklist.md`。业务也可能位于 boss/tower/组队模块、Fns/Plays/DockView，不能仅按此 globs 判定适用性。code-check 已接同样的语义路由；纯非副本次数用途不展开。
 
@@ -13,7 +15,9 @@ alwaysApply: false
 先读 Dungeon.md 的常用功能/接口速查。地图生成、AI/寻路、战斗规则、场景实体/同步等主程核心只读，不主动修改；调用接口不代表可改实现。核心问题只报告，需明确核心范围授权或主程处理，禁止顺手清注释/格式化核心文件。
 
 公共 UI 先查 Dungeon.md 的组件速查，主动识别血条/头像/搜刮/提醒及次数、倒计时、模型奖励、场内 HUD 等复用点，核对 BasicViews/DockView/Win 实际绑定，不只检查用户举例。
-Boss/归属协议先判全量还是增量：多 Boss 状态可能先清目标范围再写入，归属全量会清缓存，归属增量只覆盖本次怪物；同步检查时间单位、作用域和重连/登出清理。玩法选型依次看独立入口/专用 Data、`parentSceneType`、`reduceType`、`isTowerScene`、组队/协助和 Boss 归属/复活，名称不能替代配置证据。
-Boss 玩法要区分面板 BossMonsterMo、场内实体/compete、上轮奖励归属、当前归属和 BossOwnerMo；复活时间按现有 Mo 的秒时间戳使用，Boss 复活与玩家复活分属不同 Data。父子场景要核对 parentSceneType、NPC 路径和实例，NPC 进入分支不保证 enterCallback；按怪扣次时由 `MonsterCo.gamePlayTimesId` 决定真实 PlayId。名称带“塔”不代表 `isTowerScene`，必须以 SceneFnTypeConf 和实际玩法 Data 为证据。
+Boss/归属协议先判全量还是增量：多 Boss 状态可能先清目标范围再写入，归属全量会清缓存，归属增量只覆盖本次怪物；同步检查时间单位、作用域和重连/登出清理。玩法选型依次看独立入口/专用 Data、`parentSceneTypeId`、`reduceType`、`isTowerScene`、组队/协助和 Boss 归属/复活，名称不能替代配置证据。
+Boss 玩法要区分面板 BossMonsterMo、场内实体/compete、上轮奖励归属、当前归属和 BossOwnerMo；复活时间按现有 Mo 的秒时间戳使用，Boss 复活与玩家复活分属不同 Data。父子场景要核对 parentSceneTypeId、NPC 路径和实例，NPC 进入分支不保证 enterCallback；按怪扣次时由 `MonsterCo.gamePlayTimesId` 决定真实 PlayId。名称带“塔”不代表 `isTowerScene`，必须以 SceneTypeFnFoReg 和实际玩法 Data 为证据。
+
+多 FnId 分清配置用途与实际注册；占位场景不进公共初始化。`ALL_LINE` 跨层时分开核对挑战目标、扫荡关卡和楼层红点（D1、D6）。
 
 实现按 references/model.md 的开发流程，涉及玩法逻辑或协议时读业务模型，按入口执行专项检查。

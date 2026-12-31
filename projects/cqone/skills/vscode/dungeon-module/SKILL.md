@@ -5,6 +5,8 @@ description: cqone 副本开发、选型和专项检查。涉及副本入口、�
 
 # cqone 副本开发与专项检查
 
+场内 HUD 开发前及检查时必读 [D10-Dock](references/review-checklist.md)。先查公共组件；随场景切换的常规组件放 `fgui/assets/Dock/`，在 `DockView.xml` 挂载并用控制器显隐，`DockView.ts` 注册 `UiComp`，业务 TS 可留原模块。独立开窗须说明必要性。
+
 适用 cqone 的 Laya/FairyGUI 客户端。入口知识库为 `C:/Users/lu/Desktop/MyFeatures/features/Dungeon.md`；不是通用游戏副本设计技能。
 
 ## 业务与主程核心边界（优先约束）
@@ -20,6 +22,7 @@ description: cqone 副本开发、选型和专项检查。涉及副本入口、�
 1. 按 [my-features](../my-features/SKILL.md) 先读 FEATURES.md、Dungeon.md、DungeonModel.md、DungeonCatalog.md 与命中玩法详情，定位 FnId、FGUI、Win、Data、SceneTypeId、PlayId。初步详情仅作索引，与源码冲突时以当前源码核对并修正文档。
 2. 根目录存在 `.codegraph/` 时先用 `codegraph_explore` 或 `codegraph explore` 找目标符号与调用链；不存在时直接用 rg。索引不可用或未覆盖的部分再精确读源码。
 3. 选择普通单人、Boss/多 Boss、父子场景、爬塔、组队/协助、限时/跨服中的适用分支，可组合。不要因“塔”的名字套爬塔，也不要把所有限时副本都套 acts 活动壳。
+   - 多 FnId 分清配置用途与实际注册；占位场景不进公共初始化。`ALL_LINE` 跨层时分开核对挑战目标、扫荡关卡和楼层红点（D1、D6）。
 4. 实现时遵守 [code-standards](../code-standards/SKILL.md)，接现有 FGUI 前用 [fgui-ui-elements](../fgui-ui-elements/SKILL.md)；需要新模块骨架才用 [laya-module-scaffold](../laya-module-scaffold/SKILL.md)。活动壳确实涉及时再配合 acts-module。
 
 

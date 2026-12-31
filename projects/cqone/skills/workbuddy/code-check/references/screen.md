@@ -13,9 +13,11 @@
 | `CENTER` / `NONE` | `WIN_POP`、`POP`、`DOCK_TIP` | **不必改**：框架 `UiWinShowStrategy.layoutWin` 已整体居中（`setXY((layer.width-win.width)/2, …)`），内部按设计尺寸定位；再加容器居中会与框架居中叠加/冲突 |
 
 - [ ] 范围内每个 Win 组件按上表过一遍
-- [ ] **报告必须带「必须改 / 不必改」标签与一句原因**，禁止把 `WIN_POP`/`POP` 类界面当缺陷报
+- [ ] **报告必须带「必须改 / 不必改」标签与一句原因**，禁止仅因缺少居中关系把 `WIN_POP`/`POP` 类界面当缺陷报
 - [ ] 不必改项只写进「已通过」一句，不进「必须改」
 
 依据（`UiWinShowStrategy.layoutWin` CENTER 分支）：`src/script/core/ui/UiWinShowStrategy.ts` 约 207–211 行 `win.ensureSizeCorrect(); win.setXY((layer.width - win.width) / 2, (layer.height - win.height) / 2);`
 
 ---
+
+- [ ] 窗口职责与后缀必查：功能页 `Win`、弹窗 `Pop`。仅改 XML 或切换策略也按实际交互复核；`WIN_POP` / `POP` 居中弹窗不能因继承 Win 或注册在 Fns 而用 `Win`。与适配分开报告，错配列「必须改」。
